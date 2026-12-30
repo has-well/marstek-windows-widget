@@ -1,0 +1,40 @@
+#pragma code_page(65001)
+#include <windows.h>
+
+#define QUOTED(text) #text
+#define VERSION_TEXT(version) QUOTED(version)
+
+1 ICON "app.ico"
+1 RT_MANIFEST "app.manifest"
+
+1 VERSIONINFO
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Marstek Widget"
+            VALUE "FileVersion", VERSION_TEXT(VERSION)
+            VALUE "ProductName", "Marstek Widget"
+            VALUE "ProductVersion", VERSION_TEXT(VERSION)
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END
+
+// The texts are set by the program in the language of the interface.
+100 DIALOGEX 0, 0, 252, 132
+STYLE DS_SETFONT | DS_FIXEDSYS | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOPMOST
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "", 101, 10, 8, 232, 68
+    EDITTEXT 102, 10, 80, 232, 14, ES_AUTOHSCROLL
+    LTEXT "", 103, 10, 98, 160, 20
+    DEFPUSHBUTTON "", IDOK, 180, 110, 62, 15
+END

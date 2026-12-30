@@ -1,0 +1,8 @@
+# The C runtime is linked into the program, so that one file is enough on any computer.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# For building on Linux with llvm-mingw.
+[target.x86_64-pc-windows-gnullvm]
+linker = "x86_64-w64-mingw32-clang"
+rustflags = ["-C", "target-feature=+crt-static"]
