@@ -1,0 +1,10 @@
+/target/
+/MarstekWidget.exe
+/MarstekWidget-Setup.exe
+
+# Files of the widget itself: they contain addresses.
+settings.json
+history*.csv
+events.txt
+diagnostics.txt
+error*.log

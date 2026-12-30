@@ -1,0 +1,48 @@
+# Builds the installer and publishes a release when a version tag is pushed, for example v3.0.1.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal
+      - name: Compare the tag with the version of the program
+        run: |
+          $packages = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages
+          $version = ($packages | Where-Object name -eq 'marstek-widget').version
+          if ($env:TAG -ne "v$version") { throw "The tag is $env:TAG, but the version in Cargo.toml is $version" }
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked --package marstek-widget
+      - name: Prepare the files
+        run: |
+          New-Item dist -ItemType Directory | Out-Null
+          Copy-Item target/release/MarstekWidget.exe dist/MarstekWidget-Setup.exe
+          $hash = (Get-FileHash dist/MarstekWidget-Setup.exe -Algorithm SHA256).Hash.ToLower()
+          Set-Content dist/SHA256.txt "$hash  MarstekWidget-Setup.exe`n" -NoNewline -Encoding ascii
+          Get-Content dist/SHA256.txt
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = 'dist/MarstekWidget-Setup.exe', 'dist/SHA256.txt'
+          $release = gh release list --limit 100 --json tagName | ConvertFrom-Json | Where-Object tagName -eq $env:TAG
+          if (-not $release) {
+            $notes = 'Download **MarstekWidget-Setup.exe** and run it. 64-bit Windows 10 or 11. A newer version replaces the old one and keeps the settings and the history.'
+            gh release create $env:TAG $files --verify-tag --title "Marstek Windows Widget $env:TAG" --notes $notes
+          } elseif ((gh release view $env:TAG --json assets | ConvertFrom-Json).assets.Count -eq 0) {
+            gh release upload $env:TAG $files
+          } else {
+            Write-Output 'The release already has files, they stay as they are.'
+          }
+          exit $LASTEXITCODE
